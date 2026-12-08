@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spring Boot Revision Guide</title>
+<meta name="claude:search" content="A compact, beginner-friendly Spring Boot revision guide for software engineers. Covers Spring MVC, layered architecture, dependency injection, Spring Security, JWT, JUnit 5 and Mockito testing, and how teams use them day to day. Looks like a clean study-notes page with code samples and collapsible quiz questions and a bank of common SDE-1 interview questions with answers. Also known as a Spring Boot cheat sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f8fa;--panel:#fff;--ink:#17202a;--muted:#55616e;--line:#d9e0e7;--accent:#1d6b4f;--accent-ink:#fff;--soft:#e4f2ec;--code-bg:#14212b;--code-ink:#e6edf3;--warn:#fff4d6;--warn-ink:#6a4b00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161c;--panel:#17212a;--ink:#e8eef3;--muted:#9aa8b5;--line:#2a3743;--accent:#5fd0a0;--accent-ink:#06261a;--soft:#18332a;--code-bg:#0a1015;--code-ink:#e6edf3;--warn:#3a2f10;--warn-ink:#f5d98a}}
+:root[data-theme="dark"]{--bg:#0f161c;--panel:#17212a;--ink:#e8eef3;--muted:#9aa8b5;--line:#2a3743;--accent:#5fd0a0;--accent-ink:#06261a;--soft:#18332a;--code-bg:#0a1015;--code-ink:#e6edf3;--warn:#3a2f10;--warn-ink:#f5d98a}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:10}
+header.hero{max-width:860px;margin:0 auto;padding:48px 20px 24px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);max-width:60ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+nav .in{max-width:860px;margin:0 auto;padding:10px 20px;display:flex;gap:6px}
+nav a{color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:600;padding:6px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:var(--soft);color:var(--accent);outline:none}
+main{max-width:860px;margin:0 auto;padding:8px 20px 64px}
+section{padding-top:36px}
+h2{font-size:1.6rem;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:24px 0 6px}
+p{margin:8px 0;max-width:70ch}
+.def{background:var(--soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+.def b{color:var(--accent)}
+.tip{background:var(--warn);color:var(--warn-ink);padding:12px 16px;border-radius:8px;margin:12px 0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:14px 16px;border-radius:8px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;margin:10px 0}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--soft);padding:1px 6px;border-radius:4px}
+pre code{background:none;padding:0;font-size:inherit}
+.c{color:#8fa3b3}
+.scroll{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:520px;background:var(--panel)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.93rem}
+th{background:var(--soft);font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+.flow div{flex:1 1 130px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.88rem}
+.flow div b{display:block;color:var(--accent);margin-bottom:2px}
+.flow .arr{flex:0 0 auto;min-width:0;background:none;border:none;padding:10px 0;align-self:center;color:var(--muted);font-size:1.2rem}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:12px 0}
+ol.steps li{counter-increment:s;padding:8px 0 8px 42px;position:relative;border-bottom:1px dashed var(--line)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;display:grid;place-items:center;font-size:.85rem}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+details p{color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card h3{margin-top:0}
+footer{max-width:860px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+<h1>Spring Boot revision guide</h1>
+<p class="sub">A short, plain-English refresher for backend engineers: what the pieces are, how real teams use them, and how to test them. Written for Spring Boot 3 and Java 17+.</p>
+</header>
+<nav aria-label="Sections"><div class="in">
+<a href="#big-picture">Big picture</a><a href="#layers">Layers</a><a href="#di">Dependency injection</a><a href="#mvc">Spring MVC</a><a href="#data">Data</a><a href="#security">Security</a><a href="#testing">Testing</a><a href="#workflow">Team workflow</a><a href="#quiz">Quick quiz</a><a href="#interview">SDE-1 interview Qs</a>
+</div></nav>
+<main>
+
+<section id="big-picture">
+<h2>1. The big picture</h2>
+<div class="def"><b>Spring Framework:</b> a Java toolkit that creates and connects your objects for you (dependency injection) and provides modules for web, data, security and more.</div>
+<div class="def"><b>Spring Boot:</b> Spring with sensible defaults. It auto-configures things, ships an embedded server (Tomcat), and runs as one executable JAR. You write less setup and more business logic.</div>
+<div class="def"><b>Spring MVC:</b> the web module. It maps HTTP requests to your Java methods using the Model-View-Controller pattern. In REST APIs, the “view” is simply JSON.</div>
+<div class="def"><b>Spring Security:</b> the security module. It decides <i>who you are</i> (authentication) and <i>what you may do</i> (authorization) before a request reaches your code.</div>
+<h3>What a Boot app starts with</h3>
+<pre><code>@SpringBootApplication   <span class="c">// = @Configuration + @EnableAutoConfiguration + @ComponentScan</span>
+public class ShopApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ShopApplication.class, args);
+    }
+}</code></pre>
+<p><b>Starters</b> are dependency bundles. Add <code>spring-boot-starter-web</code> and you get MVC, JSON and Tomcat. Add <code>spring-boot-starter-security</code>, <code>-data-jpa</code> or <code>-test</code> the same way.</p>
+</section>
+
+<section id="layers">
+<h2>2. How real projects are organized</h2>
+<p>Almost every company backend uses a <b>layered architecture</b>. Each layer has one job and only talks to the layer below it.</p>
+<div class="flow">
+<div><b>Controller</b>Receives HTTP, validates input, returns a response</div><div class="arr">→</div>
+<div><b>Service</b>Business rules, transactions</div><div class="arr">→</div>
+<div><b>Repository</b>Reads and writes the database</div><div class="arr">→</div>
+<div><b>Database</b>PostgreSQL, MySQL…</div>
+</div>
+<div class="scroll"><table>
+<tr><th>Term</th><th>Plain definition</th></tr>
+<tr><td>Entity</td><td>A Java class mapped to a database table (<code>@Entity</code>).</td></tr>
+<tr><td>DTO</td><td>Data Transfer Object: a simple class shaped for the API request or response, so you never expose entities directly.</td></tr>
+<tr><td>Bean</td><td>Any object that Spring creates and manages for you.</td></tr>
+<tr><td>Profile</td><td>A named config set (<code>dev</code>, <code>test</code>, <code>prod</code>) chosen at startup.</td></tr>
+</table></div>
+<pre><code>com.acme.shop
+ ├─ controller   OrderController
+ ├─ service      OrderService
+ ├─ repository   OrderRepository
+ ├─ model        Order (entity), OrderRequest / OrderResponse (DTOs)
+ ├─ exception    GlobalExceptionHandler
+ └─ config       SecurityConfig</code></pre>
+</section>
+
+<section id="di">
+<h2>3. Dependency injection (DI) and beans</h2>
+<div class="def"><b>Inversion of Control (IoC):</b> you don’t create your dependencies with <code>new</code>. The Spring container creates them and hands them to you. <b>Dependency Injection</b> is how it hands them over.</div>
+<pre><code>@Service
+public class OrderService {
+    private final OrderRepository repo;   <span class="c">// dependency</span>
+
+    public OrderService(OrderRepository repo) {   <span class="c">// constructor injection (preferred)</span>
+        this.repo = repo;
+    }
+}</code></pre>
+<div class="tip"><b>Why constructor injection?</b> Fields are <code>final</code>, nothing can be half-built, and in a unit test you can just pass a mock into the constructor.</div>
+<div class="scroll"><table>
+<tr><th>Annotation</th><th>Meaning</th></tr>
+<tr><td><code>@Component</code></td><td>Generic Spring-managed class.</td></tr>
+<tr><td><code>@Service</code></td><td>Business logic class.</td></tr>
+<tr><td><code>@Repository</code></td><td>Data access class.</td></tr>
+<tr><td><code>@RestController</code></td><td>Web controller whose return values become JSON.</td></tr>
+<tr><td><code>@Configuration</code> + <code>@Bean</code></td><td>Define a bean manually, e.g. for a third-party class.</td></tr>
+<tr><td><code>@Value</code> / <code>@ConfigurationProperties</code></td><td>Read values from <code>application.yml</code>.</td></tr>
+</table></div>
+</section>
+
+<section id="mvc">
+<h2>4. Spring MVC: building REST endpoints</h2>
+<div class="def"><b>Request flow:</b> client → <i>DispatcherServlet</i> (front door) → matching controller method → return value converted to JSON → response.</div>
+<pre><code>@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+    private final OrderService service;
+    public OrderController(OrderService service) { this.service = service; }
+
+    @GetMapping("/{id}")
+    public OrderResponse get(@PathVariable Long id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse create(@Valid @RequestBody OrderRequest req) {
+        return service.create(req);
+    }
+}</code></pre>
+<div class="scroll"><table>
+<tr><th>Annotation</th><th>Reads from</th></tr>
+<tr><td><code>@PathVariable</code></td><td>URL path: <code>/orders/<b>5</b></code></td></tr>
+<tr><td><code>@RequestParam</code></td><td>Query string: <code>?status=NEW</code></td></tr>
+<tr><td><code>@RequestBody</code></td><td>JSON body, converted to a Java object</td></tr>
+</table></div>
+<h3>Validation and error handling</h3>
+<p>Put rules on the DTO (<code>@NotBlank</code>, <code>@Min</code>, <code>@Email</code>) and trigger them with <code>@Valid</code>. One central class turns exceptions into clean error responses, so controllers stay tidy.</p>
+<pre><code>public record OrderRequest(@NotBlank String item, @Min(1) int quantity) {}
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(OrderNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map&lt;String,String&gt; notFound(OrderNotFoundException e) {
+        return Map.of("error", e.getMessage());
+    }
+}</code></pre>
+<p><b>Common status codes:</b> 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404 Not Found, 500 Server Error.</p>
+</section>
+
+<section id="data">
+<h2>5. Data access with Spring Data JPA</h2>
+<div class="def"><b>JPA / Hibernate:</b> maps Java objects to table rows so you rarely write SQL. <b>Spring Data JPA</b> goes further: you declare an interface and Spring writes the implementation.</div>
+<pre><code>@Entity
+public class Order {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String item;
+    private int quantity;
+}
+
+public interface OrderRepository extends JpaRepository&lt;Order, Long&gt; {
+    List&lt;Order&gt; findByItem(String item);   <span class="c">// query generated from the method name</span>
+}
+
+@Service
+public class OrderService {
+    @Transactional   <span class="c">// all DB work in this method succeeds or fails together</span>
+    public OrderResponse create(OrderRequest req) { /* map, save, return */ }
+}</code></pre>
+<div class="tip"><b>In real teams:</b> database schema changes go through migration tools (Flyway or Liquibase), not manual edits. Passwords and URLs live in environment variables, never in Git.</div>
+</section>
+
+<section id="security">
+<h2>6. Spring Security</h2>
+<div class="two">
+<div class="card"><h3>Authentication</h3><p>“Who are you?” Verifying identity with a login, a token or SSO.</p></div>
+<div class="card"><h3>Authorization</h3><p>“What may you do?” Checking roles and permissions, e.g. only <code>ADMIN</code> can delete.</p></div>
+</div>
+<div class="def"><b>Security filter chain:</b> a series of filters that every request passes through <i>before</i> reaching your controller. Each filter can reject the request (401 or 403) or attach the logged-in user to it.</div>
+<h3>Typical token-based API (JWT) flow</h3>
+<ol class="steps">
+<li>Client sends username and password to <code>/auth/login</code>.</li>
+<li>Server checks the password (stored hashed with <code>BCryptPasswordEncoder</code>) and returns a signed <b>JWT</b>.</li>
+<li>Client sends <code>Authorization: Bearer &lt;token&gt;</code> on every later request.</li>
+<li>A custom filter validates the token and sets the user in the <code>SecurityContext</code>.</li>
+<li>Rules in your config (and <code>@PreAuthorize</code>) decide if the user may proceed.</li>
+</ol>
+<p><b>JWT (JSON Web Token):</b> a signed string carrying the user’s identity and expiry. The server can trust it without storing a session, which is why REST APIs favor it.</p>
+<pre><code>@Configuration
+@EnableMethodSecurity
+public class SecurityConfig {
+    @Bean
+    SecurityFilterChain chain(HttpSecurity http) throws Exception {
+        http.csrf(csrf -&gt; csrf.disable())   <span class="c">// ok for stateless token APIs</span>
+            .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers("/auth/**", "/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
+                .anyRequest().authenticated());
+        return http.build();
+    }
+    @Bean PasswordEncoder encoder() { return new BCryptPasswordEncoder(); }
+}</code></pre>
+<p><b>401</b> means “I don’t know who you are.” <b>403</b> means “I know you, but you’re not allowed.” Interviewers love this one.</p>
+</section>
+
+<section id="testing">
+<h2>7. Testing: JUnit 5 and Mockito</h2>
+<div class="def"><b>Unit test:</b> checks one class in isolation, fast, with no database or server. <b>JUnit 5</b> runs the tests and provides assertions. <b>Mockito</b> creates fake (“mock”) dependencies so you can control what they return.</div>
+<div class="scroll"><table>
+<tr><th>Level</th><th>Tool</th><th>Speed</th><th>Use for</th></tr>
+<tr><td>Unit</td><td>JUnit + Mockito</td><td>Milliseconds</td><td>Service logic (most of your tests)</td></tr>
+<tr><td>Slice</td><td><code>@WebMvcTest</code>, <code>@DataJpaTest</code></td><td>Seconds</td><td>Controller or repository alone</td></tr>
+<tr><td>Integration</td><td><code>@SpringBootTest</code></td><td>Slowest</td><td>Whole app, key flows only</td></tr>
+</table></div>
+<h3>Unit test a service with Mockito</h3>
+<pre><code>@ExtendWith(MockitoExtension.class)
+class OrderServiceTest {
+
+    @Mock OrderRepository repo;          <span class="c">// fake repository</span>
+    @InjectMocks OrderService service;   <span class="c">// real service, mocks injected</span>
+
+    @Test
+    void findById_returnsOrder_whenExists() {
+        Order order = new Order(1L, "Book", 2);
+        when(repo.findById(1L)).thenReturn(Optional.of(order));   <span class="c">// Arrange</span>
+
+        OrderResponse result = service.findById(1L);              <span class="c">// Act</span>
+
+        assertEquals("Book", result.item());                      <span class="c">// Assert</span>
+        verify(repo).findById(1L);
+    }
+
+    @Test
+    void findById_throws_whenMissing() {
+        when(repo.findById(9L)).thenReturn(Optional.empty());
+        assertThrows(OrderNotFoundException.class, () -&gt; service.findById(9L));
+    }
+}</code></pre>
+<p>Follow <b>Arrange, Act, Assert</b>. Name tests as <code>method_expectedResult_whenCondition</code> so a failure explains itself.</p>
+<h3>Test a controller with MockMvc</h3>
+<pre><code>@WebMvcTest(OrderController.class)
+class OrderControllerTest {
+    @Autowired MockMvc mvc;
+    @MockBean OrderService service;   <span class="c">// replaces the real bean in the Spring context</span>
+
+    @Test
+    void get_returns200() throws Exception {
+        when(service.findById(1L)).thenReturn(new OrderResponse(1L, "Book", 2));
+        mvc.perform(get("/api/orders/1"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$.item").value("Book"));
+    }
+}</code></pre>
+<div class="tip"><b>Mock vs real:</b> mock things you don’t own or that are slow (databases, other services). Never mock the class you are testing. Use <code>@WithMockUser</code> to test secured endpoints.</div>
+</section>
+
+<section id="workflow">
+<h2>8. How a team actually works with it</h2>
+<ol class="steps">
+<li><b>Pick a ticket</b> (Jira or similar) and create a feature branch from <code>main</code>.</li>
+<li><b>Build bottom-up:</b> entity and repository, then service with its unit tests, then controller with a <code>@WebMvcTest</code>.</li>
+<li><b>Run locally</b> with the <code>dev</code> profile. Use Postman or curl to try the endpoint.</li>
+<li><b>Open a pull request.</b> Teammates review for naming, layering, security and test coverage.</li>
+<li><b>CI pipeline</b> (GitHub Actions, Jenkins) runs <code>mvn test</code> or <code>gradle test</code>, then static checks. A red build blocks merging.</li>
+<li><b>Deploy:</b> the app is packaged as a JAR, built into a Docker image and rolled out to staging, then production.</li>
+<li><b>Operate:</b> <b>Actuator</b> exposes <code>/actuator/health</code> and metrics for monitoring. Logs (SLF4J) help you debug.</li>
+</ol>
+<h3>Config you will meet daily</h3>
+<pre><code><span class="c"># application.yml</span>
+spring:
+  datasource:
+    url: ${DB_URL}              <span class="c"># injected by the environment</span>
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  profiles:
+    active: dev
+server:
+  port: 8080</code></pre>
+<p>Best practices teams enforce: keep controllers thin, put logic in services, return DTOs not entities, handle errors centrally, never log secrets, and write a test with every change.</p>
+</section>
+
+<section id="quiz">
+<h2>9. Quick self-check</h2>
+<p>Try answering aloud first, then open the answer.</p>
+<details><summary>What does @SpringBootApplication do?</summary><p>It combines three annotations: <code>@Configuration</code> (this class can define beans), <code>@EnableAutoConfiguration</code> (set up things based on the classpath) and <code>@ComponentScan</code> (find your annotated classes).</p></details>
+<details><summary>@Component vs @Service vs @Repository?</summary><p>All register a bean. <code>@Service</code> and <code>@Repository</code> are specializations that signal the layer’s purpose. <code>@Repository</code> also translates database exceptions into Spring’s exceptions.</p></details>
+<details><summary>Why prefer constructor injection over @Autowired fields?</summary><p>Dependencies can be <code>final</code>, objects are never partly built, and tests can create the class without Spring by passing mocks directly.</p></details>
+<details><summary>What is the difference between @Mock and @MockBean?</summary><p><code>@Mock</code> (Mockito) makes a plain fake with no Spring involved, ideal for unit tests. <code>@MockBean</code> puts a fake into the Spring context, used in slice and integration tests.</p></details>
+<details><summary>401 vs 403?</summary><p>401: not authenticated (missing or bad credentials). 403: authenticated but lacking permission.</p></details>
+<details><summary>Why use DTOs instead of returning entities?</summary><p>They keep internal fields (like password hashes) private, stop database changes from breaking your API, and avoid lazy-loading surprises during JSON conversion.</p></details>
+<details><summary>What does @Transactional guarantee?</summary><p>Everything inside runs as one unit: if a runtime exception occurs, all database changes in it are rolled back.</p></details>
+</section>
+<section id="interview">
+<h2>10. Most-asked SDE-1 interview questions</h2>
+<p>Interviewers at this level check that you understand <i>why</i>, not just the annotation names. Each answer below is short enough to say in 30 to 60 seconds.</p>
+<div class="tip"><b>Answer pattern:</b> definition first, then a one-line example, then the “why it matters.” For instance: “DI means the container gives a class its dependencies. In my service I inject the repository through the constructor, which makes it easy to mock in tests.”</div>
+
+<h3>Spring core and Boot</h3>
+<details><summary>What is the difference between Spring and Spring Boot?</summary><p>Spring is the framework (DI, MVC, data, security). Spring Boot sits on top and removes setup: auto-configuration, starter dependencies, an embedded server and production tools like Actuator. Spring Boot does not replace Spring; it uses it.</p></details>
+<details><summary>BeanFactory vs ApplicationContext?</summary><p><code>BeanFactory</code> is the basic container that creates beans lazily. <code>ApplicationContext</code> extends it and adds events, internationalization, annotation support and eager creation of singletons at startup. In practice you always use <code>ApplicationContext</code>.</p></details>
+<details><summary>What are bean scopes? Which is the default?</summary><p><b>singleton</b> (default): one instance per Spring container. <b>prototype</b>: a new instance each time it is requested. <b>request</b> and <b>session</b>: one per HTTP request or session, in web apps. Because singletons are shared across threads, they should not hold mutable per-user state.</p></details>
+<details><summary>Explain the bean lifecycle.</summary><p>Spring instantiates the bean, injects dependencies, runs initialization (<code>@PostConstruct</code>), then the bean is ready to use. On shutdown it runs <code>@PreDestroy</code> for cleanup.</p></details>
+<details><summary>Two beans of the same type exist. How does Spring choose?</summary><p>It throws an error about ambiguity unless you guide it. Mark one with <code>@Primary</code> as the default, or pick by name with <code>@Qualifier("beanName")</code> at the injection point.</p></details>
+<details><summary>How does auto-configuration work?</summary><p>Spring Boot reads a list of auto-configuration classes and applies each one only if its <code>@Conditional</code> rules pass, such as “this library is on the classpath” or “no bean of this type exists yet.” If you define your own bean, Boot backs off. That is why adding <code>spring-boot-starter-data-jpa</code> plus a DB driver gives you a working <code>DataSource</code>.</p></details>
+<details><summary>What are profiles, and how do environment variables fit in?</summary><p>Profiles load different config per environment (<code>application-dev.yml</code>, <code>application-prod.yml</code>), activated with <code>spring.profiles.active</code>. Environment variables and command-line arguments override file values, which is how secrets reach production without being committed.</p></details>
+<details><summary>What is Spring Boot Actuator?</summary><p>A set of production endpoints such as <code>/actuator/health</code> and <code>/actuator/metrics</code>. Load balancers and Kubernetes use health checks to decide whether an instance is alive.</p></details>
+
+<h3>Spring MVC and REST</h3>
+<details><summary>@Controller vs @RestController?</summary><p><code>@Controller</code> returns a view name (HTML templates). <code>@RestController</code> is <code>@Controller</code> plus <code>@ResponseBody</code>, so return values are written directly as JSON.</p></details>
+<details><summary>Walk me through what happens when a request hits your API.</summary><p>The embedded server passes it through the security filter chain, then to the <code>DispatcherServlet</code>. A handler mapping finds the controller method, Jackson converts the JSON body to an object, validation runs, your method executes, and the return value is converted back to JSON with a status code.</p></details>
+<details><summary>GET, POST, PUT, PATCH, DELETE: when to use each? What is idempotent?</summary><p>GET reads, POST creates, PUT replaces a whole resource, PATCH changes part of it, DELETE removes. An <b>idempotent</b> operation gives the same result no matter how many times you repeat it. GET, PUT and DELETE are idempotent; POST is not, so retrying it can create duplicates.</p></details>
+<details><summary>@PathVariable vs @RequestParam?</summary><p><code>@PathVariable</code> takes a value from the URL path (<code>/users/7</code>) and identifies a resource. <code>@RequestParam</code> takes a query parameter (<code>?page=2</code>) and is used for filtering, sorting and paging.</p></details>
+<details><summary>What does “REST is stateless” mean?</summary><p>Each request carries everything the server needs (for example a token), so the server stores no client session between calls. This lets you run many identical instances behind a load balancer.</p></details>
+<details><summary>How do you return a custom status and headers?</summary><p>Return <code>ResponseEntity&lt;T&gt;</code>, for example <code>ResponseEntity.status(HttpStatus.CREATED).body(dto)</code>, or use <code>@ResponseStatus</code> for a fixed status.</p></details>
+
+<h3>Spring Data JPA and databases</h3>
+<details><summary>What is the N+1 problem and how do you fix it?</summary><p>You load 1 list of parents, then Hibernate fires 1 extra query per parent to load each one’s children: N+1 queries. Fix it by fetching together with a <code>JOIN FETCH</code> query or <code>@EntityGraph</code>, or by batch fetching.</p></details>
+<details><summary>LAZY vs EAGER loading?</summary><p>LAZY loads related data only when you access it; EAGER loads it immediately with the parent. LAZY is the safer default for collections because EAGER can pull large amounts of data. Accessing a lazy field after the transaction closes causes <code>LazyInitializationException</code>.</p></details>
+<details><summary>What are the common @Transactional pitfalls?</summary><p>(1) Calling a transactional method from another method in the <i>same class</i> skips the proxy, so no transaction starts. (2) It only works on public methods called through Spring. (3) By default it rolls back on runtime exceptions, not checked exceptions, unless you set <code>rollbackFor</code>.</p></details>
+<details><summary>How do you map a one-to-many relationship?</summary><p>The parent has <code>@OneToMany(mappedBy = "order")</code> and the child has <code>@ManyToOne</code> with a <code>@JoinColumn</code>. The side holding the foreign key (the “many” side) owns the relationship; <code>mappedBy</code> points back to that owner.</p></details>
+<details><summary>CrudRepository vs JpaRepository?</summary><p><code>CrudRepository</code> gives basic create, read, update, delete. <code>JpaRepository</code> adds paging and sorting, batch operations and <code>flush()</code>. Most teams extend <code>JpaRepository</code>.</p></details>
+<details><summary>How do you do pagination?</summary><p>Accept <code>Pageable</code> in the controller and return <code>Page&lt;T&gt;</code> from the repository: <code>repo.findAll(PageRequest.of(0, 20, Sort.by("id")))</code>. This avoids loading a whole table into memory.</p></details>
+
+<h3>Spring Security</h3>
+<details><summary>Session-based auth vs JWT?</summary><p>Sessions store login state on the server and give the client a session ID cookie. JWT stores the identity inside a signed token the client sends each time, so the server stays stateless. JWT scales easily but is harder to revoke before it expires, so use short expiry times.</p></details>
+<details><summary>What is CSRF and why is it often disabled for REST APIs?</summary><p>Cross-Site Request Forgery tricks a logged-in browser into sending an unwanted request using its automatically attached cookies. Token-in-header APIs don’t rely on cookies, so the attack doesn’t apply. Browser apps that use session cookies should keep CSRF protection on.</p></details>
+<details><summary>Why hash passwords with BCrypt instead of encrypting?</summary><p>Hashing is one-way: even you can’t recover the original password. BCrypt adds a random salt and is deliberately slow, which makes brute-force attacks costly. Encryption can be reversed, so a leaked key exposes every password.</p></details>
+<details><summary>hasRole("ADMIN") vs hasAuthority("ROLE_ADMIN")?</summary><p>They check the same thing. <code>hasRole</code> adds the <code>ROLE_</code> prefix for you. Use authorities for fine-grained permissions such as <code>ORDER_WRITE</code>.</p></details>
+<details><summary>How do you secure a single method?</summary><p>Enable <code>@EnableMethodSecurity</code>, then annotate with <code>@PreAuthorize("hasRole('ADMIN')")</code>. This adds a second line of defense beyond URL rules.</p></details>
+
+<h3>Testing</h3>
+<details><summary>@Mock vs @Spy?</summary><p>A mock is fully fake: every method returns defaults until you stub it. A spy wraps a real object, so real methods run unless you stub them. Use mocks by default; spies are rare.</p></details>
+<details><summary>When would you use ArgumentCaptor?</summary><p>When you need to check what was passed into a mock, for example the exact <code>Order</code> object given to <code>repo.save()</code>. Capture it, then assert on its fields.</p></details>
+<details><summary>@SpringBootTest vs @WebMvcTest vs @DataJpaTest?</summary><p><code>@SpringBootTest</code> starts the whole app (slow, few of them). <code>@WebMvcTest</code> loads only the web layer. <code>@DataJpaTest</code> loads only JPA with an in-memory or test database. Slices keep tests fast and focused.</p></details>
+<details><summary>What makes a good unit test?</summary><p>It is fast, independent of other tests, repeatable, and checks one behavior. Cover the happy path, edge cases (null, empty, boundary values) and failure paths. Coverage percentage is a hint, not the goal.</p></details>
+<details><summary>How do you verify a method was called?</summary><p><code>verify(repo).save(any())</code> checks one call; <code>verify(repo, times(2))</code> or <code>never()</code> check counts. Use it to confirm side effects, but assert on results first.</p></details>
+
+<h3>Practical and behavioral</h3>
+<details><summary>An endpoint returns 500. How do you debug it?</summary><p>Read the stack trace in the logs for the exact exception and line. Reproduce it with the same input (Postman or a test). Check recent changes, then the data and config involved. After fixing, add a regression test and make sure the error is handled with a proper status instead of a raw 500.</p></details>
+<details><summary>How do you make an API production-ready?</summary><p>Validate input, handle errors centrally, secure endpoints, keep secrets in environment variables, add logging and Actuator health checks, paginate large results, version the API, and cover the logic with tests that run in CI.</p></details>
+<details><summary>Explain a feature you built end to end.</summary><p>Structure it as: the requirement, the endpoint and data model you designed, the layers you wrote, how you tested it, and one problem you hit and solved. Prepare one real example from your own project in advance.</p></details>
+</section>
+</main>
+<footer>Revision notes, not a full course. Verify details against the official Spring documentation for your version.</footer>
+</body>
+</html>
